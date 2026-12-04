@@ -50,6 +50,46 @@ UVICORN
 *--reload   automatically reloads during development
 
 
+What is the purpose of Request Body, Query Parameters and Path Parameters?
+1. Path Parameters
+Path parameters are values passed directly inside the URL.
+Example:
+from fastapi import FastAPI
+app = FastAPI()
+@app.get("/students/{student_id}")
+def get_student(student_id: int):
+    return {"student_id": student_id}
+If you call:
+http://localhost:8000/students/101
+
+2. Query Parameters
+Query parameters are values passed after ? in the URL.
+They are commonly used for filtering, searching, sorting and pagination.
+Example:
+@app.get("/students")
+def get_students(age: int, grade: str):
+    return {
+        "age": age,
+        "grade": grade
+    }
+If you call:
+http://localhost:8000/students?age=23&grade=A
+
+3.Request Body
+A request body contains the actual data sent by the client to the server.
+It is commonly used with POST, PUT and PATCH requests.
+Example:
+POST /students
+Request Body:
+{
+    "id": 101,
+    "name": "Ganga",
+    "age": 23,
+    "grade": "A"
+}
+
+
+
 HTTP Methods
 
 | Method | Purpose                |
@@ -181,4 +221,64 @@ If an API fails due to temporary issues like network errors, timeouts, or 503 er
 
 Your API is taking 10 seconds to respond. How would you troubleshoot it?
 If my API takes 10 seconds to respond, I would troubleshoot it step by step. First, I would check application logs and measure response time to identify where the delay occurs. Then I would check database query performance, external API calls, CPU and memory usage, and application code.
-Based on the root cause, I would optimize database queries, introduce caching, configure timeouts, use asynchronous processing where appropriate, and implement pagination
+Based on the root cause, I would optimize database queries,Reduce unnecessary external API calls, introduce caching, configure timeouts, use asynchronous processing where appropriate, and implement pagination
+
+
+Explain about latency?
+Latency means the time taken by an API to respond to a request.
+How I reduce latency:
+- Optimize database queries.
+- Use database indexing.
+- Implement caching using Redis.
+- Use asynchronous programming with async and await for I/O-bound operations.
+- Reduce unnecessary external API calls.
+- Use pagination for large datasets.
+- Monitor response times.
+
+
+What are Retries in API?
+Retry means trying an API request again when the first attempt fails.
+In simple words, suppose your application calls another API, but that API is temporarily unavailable. Instead of immediately giving up, your application tries again.(if first attempt fails,then second attempt , then 3rd attempt may success)
+Retries help improve API reliability in production applications.
+Why do we need retries?
+Sometimes API requests fail because of temporary problems:
+1. Network connection issues.
+2. Server temporarily unavailable.
+3. Request timeout.
+4. Too many requests (429).
+5. Temporary service overload (503).
+
+
+What is CORS?
+CORS stands for Cross-Origin Resource Sharing.
+CORS is a security mechanism that allows or restricts a web application running on one origin (domain) from accessing resources from another origin.
+In simple words, CORS controls whether a frontend application can communicate with a backend API hosted on a different origin.
+
+
+
+What is the difference between Synchronous and Asynchronous APIs?
+Synchronous API: The client sends a request and waits until the server completes the operation and returns a response. The client is blocked from continuing that particular flow while waiting.
+Asynchronous API: The client can start an operation and continue doing other work while waiting for the operation to complete. It doesn't have to block the execution flow. we use async for aynchronous programming
+
+
+What is Rate Limiting?
+Rate limiting is a technique used to control the number of requests a client can send to an API within a specific time period.
+Try after some time
+
+What is OAuth 2.0?
+OAuth 2.0 (Open Authorization 2.0) is an authorization framework that allows an application to access a user's resources on another application without sharing the user's password.
+In simple words, OAuth 2.0 allows you to give an application permission to access specific information from another application without giving it your login password.
+1. Understand with a real-time example
+Imagine you are using a third-party application and want to sign in using your Google account.
+Here is what happens:
+1. You open the third-party application.
+2. You click Sign in with Google.
+3. Google asks whether you want to allow the application to access certain information.
+4. You approve the permission.
+5. Google provides an access token to the application through the OAuth flow.
+6. The application uses that token to access the permitted resources.
+OAuth 2.0 is mainly for authorization (permission to access resources), not authentication (proving who you are). For user login and identity verification, OpenID Connect (OIDC) is commonly used on top of OAuth 2.0.
+
+
+
+
