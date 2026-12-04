@@ -1,6 +1,48 @@
+What is an API?
+API stands for Application Programming Interface.
+An API is a way for two different applications or software systems to communicate with each other and exchange data.
+
+Example using fastapi:
+from fastapi import FastAPI
+app = FastAPI()
+@app.get("/hello")
+def hello():
+    return {"message": "Hello Ganga"}
+
+
+
+RESTAPI
+*A REST API (Representational State Transfer API) enables communication between client and server over HTTP. It exchanges data typically in JSON format using standard web protocols.
+*Uses HTTP methods like GET, POST, PUT, PATCH, and DELETE.
+Client sends requests to server endpoints (URLs).
+Server returns responses such as JSON, XML, HTML, or images.
+Maps HTTP methods to CRUD operations (Create, Read, Update, Delete).
+*In REST architecture, the main HTTP methods are GET, POST, PUT, PATCH, and DELETE, which map to CRUD operations. Other less commonly used methods include HEAD and OPTIONS.
+
+What is the difference between REST and SOAP(simple object access protocol)?
+REST and SOAP are two different approaches for communication between applications. REST is an architectural style that commonly uses HTTP methods and JSON format. It is lightweight, flexible, and widely used in web APIs. 
+SOAP is a protocol that uses XML for communication and follows strict standards. It provides additional standards for security and transactions and is commonly used in enterprise applications like banking.
+
+What are HTTP Status Codes?
+HTTP status codes are three-digit numbers returned by a server to tell the client whether an HTTP request was successful, failed, or needs further action.
+Types of HTTP Status Codes
+There are 5 main categories:
+Category	Meaning
+1xx	Informational – Request is being processed
+2xx	Success – Request completed successfully
+3xx	Redirection – Further action is needed
+4xx	Client Error – Problem with the request
+5xx	Server Error – Problem on the server side
+
+
+What is JSON?
+JSON stands for JavaScript Object Notation. It is a lightweight data-interchange format used to exchange data between frontend and backend applications. It stores data in key-value pairs
+
+
 FASTAPI
 *FastAPI is a modern Python web framework, very efficient in building APIs. It is based on Pythons type hints feature that has been added since Python 3.6 onwards.
 *It supports asynchronous programming and automatically generates OpenAPI documentation.
+
 
 UVICORN
 *Uvicorn is an ASGI server used to run FastAPI applications.
@@ -41,3 +83,102 @@ DIFFERENCE BETWEEN PUT AND PATCH
 *PUT is generally used to completely update or replace a resource, whereas PATCH is used to partially update a resource. 
 For example, if I want to update all details of a student, I can use PUT. If I only want to change the student's age, I can use PATCH
 
+What is API authentication and authorization?
+Authentication and Authorization are security mechanisms used in APIs. Authentication verifies the identity of a user, whereas Authorization determines what resources or actions the authenticated user is allowed to access.
+For example, logging in with a username and password is authentication, while checking whether the user has admin or normal-user permissions is authorization. Common authentication methods include API keys, JWT, and OAuth 2.0.
+
+
+What is JWT authentication?
+JWT stands for JSON Web Token.
+It is a commonly used method for securely transmitting information between a client and a server.
+Example flow:
+1. User logs in with username and password.
+2. Backend verifies the credentials.
+3. Backend generates a JWT token.
+4. Client stores the token and sends it with subsequent API requests.
+5. Backend validates the token before allowing access.
+
+
+How do you handle exceptions in FastAPI?
+Exception handling in FastAPI is the process of handling errors that occur while executing an API request and returning meaningful error responses instead of allowing the application to crash.
+FastAPI provides:
+1. HTTPException (built in class)
+2. try-except blocks
+3. Custom exception handlers
+4. Global exception handling
+*In FastAPI, I handle exceptions using HTTPException, try-except blocks, and custom exception handlers. 
+HTTPException is used to return appropriate HTTP status codes and error messages. Try-except blocks help handle runtime errors such as division by zero or database errors. For application-wide error handling, we can create custom or global exception handlers. I also use logging to record errors for debugging.
+
+
+What is dependency injection in FastAPI?
+Dependency Injection in FastAPI is a mechanism that allows us to reuse common functionality across multiple API endpoints. FastAPI provides the Depends() function to inject dependencies automatically. 
+For example, in my FastAPI application, I can create a database session dependency using get_db() and reuse it across multiple endpoints. It improves code reusability, reduces duplication, and makes the application easier to maintain and test.
+Example:
+Imagine you have three API endpoints:
+- GET /students
+- POST /students
+- DELETE /students/{id}
+All three endpoints need a database connection.
+Without Dependency Injection, you might write database connection logic separately in every endpoint.
+This creates duplicate code.
+With Dependency Injection, we create the database connection logic once and reuse it wherever needed.
+2. How does Dependency Injection work?
+FastAPI provides a function called Depends().
+We use Depends() to tell FastAPI that an endpoint needs a particular dependency.
+Example:
+from fastapi import FastAPI, Depends
+app = FastAPI()
+def get_message():
+    return "Hello from dependency"
+@app.get("/home")
+def home(message: str = Depends(get_message)):
+    return {"message": message}
+
+
+What is Pydantic?
+Pydantic is a Python library used for data validation and data parsing.We define models by inheriting from BaseModel and specify the expected data types
+In simple words, Pydantic checks whether the data we receive matches the expected data types and rules.
+
+
+What is Middleware in FastAPI?
+Middleware is a piece of code that executes before and after every HTTP request/response.
+In simple words, middleware acts like a middle layer between the client and the FastAPI application.
+It can inspect or modify incoming requests and outgoing responses.
+
+1. Understand with a real-time example
+Imagine a user sends a request to your FastAPI application.
+Before the request reaches your API endpoint, middleware can:
+- Check how long the request takes.
+- Log the request details.
+- Check authentication information.
+- Add security headers.
+
+*Middleware in FastAPI is a component that executes before and after an HTTP request is processed. It acts as an intermediate layer between the client and the application. We can use middleware for logging, authentication-related checks, measuring response time, and handling CORS.
+In FastAPI, we can implement middleware using @app.middleware('http') and call_next() to pass the request to the next handler.
+
+
+
+How do you validate API request data?
+API request validation is the process of checking whether the data received from a client is correct and follows the expected format and rules before processing it.
+In FastAPI, we mainly use Pydantic models to validate incoming request data.
+In simple words, before saving data into a database, we check whether the user has provided valid information.
+
+Why do we need request validation?
+Imagine you are developing a Student API.
+You expect the following data:
+- ID should be an integer.
+- Name should be a string.
+- Age should be an integer.
+- Age should be greater than zero.
+
+
+
+1. How do you handle API failures and retries?
+When handling API failures in production, I use exception handling, timeouts, retries, and logging. 
+If an API fails due to temporary issues like network errors, timeouts, or 503 errors, I retry the request with exponential backoff. This gradually increases the waiting time between attempts and reduces pressure on the server. I also use circuit breakers to prevent repeated calls to an unhealthy service. For operations like payments, I consider idempotency to avoid duplicate transactions
+
+
+
+Your API is taking 10 seconds to respond. How would you troubleshoot it?
+If my API takes 10 seconds to respond, I would troubleshoot it step by step. First, I would check application logs and measure response time to identify where the delay occurs. Then I would check database query performance, external API calls, CPU and memory usage, and application code.
+Based on the root cause, I would optimize database queries, introduce caching, configure timeouts, use asynchronous processing where appropriate, and implement pagination
